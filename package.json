@@ -1,0 +1,17 @@
+{
+  "name": "medivoice",
+  "version": "1.0.0",
+  "description": "An **AI-powered voice assistant** that lets patients book, cancel, reschedule, and inquire about doctor appointments over a phone call. The system acts as an AI receptionist using real-time voice processing, AI reasoning, and backend service integration.",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "prepare": "husky"
+  },
+  "keywords": [],
+  "author": "SACHIN K Samad",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "husky": "^9.1.7",
+    "lint-staged": "^16.3.2"
+  }
+}

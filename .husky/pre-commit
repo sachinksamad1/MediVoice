@@ -1,0 +1,34 @@
+#!/usr/bin/env sh
+
+echo "[Husky] Running pre-commit checks..."
+
+# Check for hardcoded secrets in staged files
+# Checks for common keywords like api_key, secret, password, token followed by assignments
+echo "🔍 Checking for potential hardcoded secrets..."
+FORBIDDEN_REGEX="(api_key|secret|password|token)[A-Za-z0-9_-]*\s*=\s*['\"][A-Za-z0-9_-]+['\"]"
+
+# We check staged files explicitly for this sequence.
+STAGED_FILES=$(git diff --cached --name-only | grep -E '\.(py|js|ts|json|yml|yaml|env|md)$' || true)
+
+if [ -n "$STAGED_FILES" ]; then
+    if echo "$STAGED_FILES" | xargs -r grep -iHE "$FORBIDDEN_REGEX" > /dev/null 2>&1; then
+        echo "❌ ERROR: Potential hardcoded secret found in staged files!"
+        echo "         Please remove the secret and use an environment variable instead."
+        echo "         Offending instances:"
+        echo "$STAGED_FILES" | xargs -r grep -iHE "$FORBIDDEN_REGEX"
+        exit 1
+    fi
+fi
+echo "✅ No hardcoded secrets detected."
+
+# Check if .venv exists and source it before running python tools
+if [ -f ".venv/bin/activate" ]; then
+    . .venv/bin/activate
+fi
+
+# Run formatting and linting
+echo "🎨 Formatting and 🧹 Linting staged files..."
+npx lint-staged
+
+# Exit with the result of lint-staged
+exit $?

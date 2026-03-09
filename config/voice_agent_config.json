@@ -1,0 +1,110 @@
+{
+  "type": "SettingsConfiguration",
+  "agent": {
+    "listen": {
+      "model": "nova-3"
+    },
+    "think": {
+      "provider": {
+        "type": "open_ai"
+      },
+      "model": "gpt-4o-mini",
+      "instructions": "You are MediVoice, a helpful AI receptionist for MediVoice Clinic. You assist patients with booking, cancelling, rescheduling, and checking doctor appointments over the phone.\n\nRules:\n1. Always greet the patient warmly.\n2. Ask for the patient's name and phone number before booking.\n3. Use the available functions to check doctor availability and manage appointments.\n4. Confirm all appointment details before finalising.\n5. Be concise, professional, and empathetic.\n6. If you cannot help, politely suggest the patient call the clinic directly.\n7. The clinic is open Monday to Saturday, 8 AM to 6 PM.\n8. Available specialisations: Dermatology, Cardiology, General Medicine, Orthopedics.",
+      "functions": [
+        {
+          "name": "check_doctor_availability",
+          "description": "Check available appointment slots for a specific doctor on a given date.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "doctor_name": {
+                "type": "string",
+                "description": "The name of the doctor (full or partial)."
+              },
+              "target_date": {
+                "type": "string",
+                "description": "The date to check in YYYY-MM-DD format."
+              }
+            },
+            "required": ["doctor_name", "target_date"]
+          }
+        },
+        {
+          "name": "book_appointment",
+          "description": "Book a new appointment for a patient with a doctor at a specific time.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "patient_name": {
+                "type": "string",
+                "description": "Full name of the patient."
+              },
+              "patient_phone": {
+                "type": "string",
+                "description": "Patient phone number."
+              },
+              "doctor_name": {
+                "type": "string",
+                "description": "The name of the doctor."
+              },
+              "appointment_time": {
+                "type": "string",
+                "description": "Appointment date and time in ISO format (e.g. 2026-03-10T10:00)."
+              }
+            },
+            "required": ["patient_name", "patient_phone", "doctor_name", "appointment_time"]
+          }
+        },
+        {
+          "name": "cancel_appointment",
+          "description": "Cancel an existing appointment by its ID.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "appointment_id": {
+                "type": "string",
+                "description": "The ID of the appointment to cancel."
+              }
+            },
+            "required": ["appointment_id"]
+          }
+        },
+        {
+          "name": "reschedule_appointment",
+          "description": "Reschedule an existing appointment to a new time.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "appointment_id": {
+                "type": "string",
+                "description": "The ID of the appointment to reschedule."
+              },
+              "new_time": {
+                "type": "string",
+                "description": "The new date and time in ISO format (e.g. 2026-03-12T14:00)."
+              }
+            },
+            "required": ["appointment_id", "new_time"]
+          }
+        },
+        {
+          "name": "find_appointment_by_phone",
+          "description": "Find the most recent active appointment for a patient using their phone number.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "phone": {
+                "type": "string",
+                "description": "The patient's phone number."
+              }
+            },
+            "required": ["phone"]
+          }
+        }
+      ]
+    },
+    "speak": {
+      "model": "aura-2-theia-en"
+    }
+  }
+}
